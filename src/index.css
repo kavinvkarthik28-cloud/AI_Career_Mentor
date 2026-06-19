@@ -1,0 +1,59 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  
+  --color-editorial-bg: #0b0b0c;
+  --color-editorial-card: #121214;
+  --color-editorial-card-hover: #17171b;
+  --color-editorial-border: #1e1e21;
+  --color-editorial-border-light: #2c2c31;
+  --color-editorial-primary: #f4f4f5;
+  --color-editorial-secondary: #9ca3af;
+  --color-editorial-accent: #d97706; /* amber-600 */
+  --color-editorial-accent-light: #f59e0b; /* amber-500 */
+  --color-editorial-accent-dark: #b45309; /* amber-700 */
+  --color-editorial-accent-muted: rgba(217, 119, 6, 0.1);
+}
+
+body {
+  background-color: var(--color-editorial-bg);
+  color: var(--color-editorial-primary);
+  font-family: var(--font-sans);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom transitions and utility animations */
+.transition-editorial {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Subtle line pattern under headings */
+.editorial-line {
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-editorial-border-light) 0%, transparent 100%);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-editorial-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-editorial-border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-editorial-border-light);
+}

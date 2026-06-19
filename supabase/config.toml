@@ -1,0 +1,4 @@
+project_id = "ai-career-mentor"
+
+[functions.analyze-career]
+verify_jwt = false
