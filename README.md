@@ -1,16 +1,25 @@
-# React + Vite
+# AI Career Mentor
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+AI Career Mentor helps software developers and computer science students explore six AI career paths. The assessment compares interests and experience, then suggests skills to build and projects to add to a portfolio.
 
-Currently, two official plugins are available:
+[Open the hosted demo](https://ai-career-mentor.unitedpath8.chatgpt.site)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The hosted demo requires the site owner's ChatGPT sign-in. Choose **Try sample assessment** to see the questions and report using an example profile.
 
-## React Compiler
+## Run locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Install dependencies with `npm ci`. Copy `.env.example` to `.env` and add a Gemini API key for personalized analysis. Keep the key in the server environment.
 
-## Expanding the ESLint configuration
+Start the backend and frontend in separate terminals from the project folder.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```sh
+npm run server
+```
+
+```sh
+npm run dev
+```
+
+Open the local URL printed by Vite, usually [http://localhost:5173](http://localhost:5173). Choose **Begin assessment** to provide a résumé, paste your experience, or import a public GitHub profile. The sample assessment is available without setting up Gemini.
+
+The app uses React and Vite for the frontend and Express for the local API. See the [deployment guide](DEPLOYMENT.md) for the Supabase and Vercel setup.

@@ -1,7 +1,7 @@
-import React, { useState, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { Upload, FileText, X, AlertCircle, GitBranch, Loader2 } from 'lucide-react';
 
-export default function UploadPage({ onUpload, onBack }) {
+export default function UploadPage({ onUpload, onBack, onSample, requestError }) {
   const [file, setFile] = useState(null);
   const [pastedText, setPastedText] = useState('');
   const [githubUsername, setGithubUsername] = useState('');
@@ -29,8 +29,8 @@ export default function UploadPage({ onUpload, onBack }) {
       return;
     }
 
-    if (selectedFile.size > 8 * 1024 * 1024) { // 8MB limit
-      setError('File size exceeds the 8MB limit.');
+    if (selectedFile.size > 7 * 1024 * 1024) {
+      setError('File size exceeds the 7 MB limit.');
       return;
     }
 
@@ -44,10 +44,11 @@ export default function UploadPage({ onUpload, onBack }) {
           base64: base64Data,
           size: (selectedFile.size / 1024).toFixed(1) + ' KB'
         });
-      } catch (err) {
+      } catch {
         setError('Error reading file. Please try pasting the text instead.');
       }
     };
+    reader.onerror = () => setError('Error reading file. Please try pasting the text instead.');
     reader.readAsDataURL(selectedFile);
   };
 
@@ -107,8 +108,8 @@ export default function UploadPage({ onUpload, onBack }) {
     e.preventDefault();
     setError('');
     const username = githubUsername.trim();
-    if (!username) {
-      setError('Please enter a GitHub username.');
+    if (!/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(username)) {
+      setError('Enter a valid GitHub username.');
       return;
     }
 
@@ -202,12 +203,14 @@ export default function UploadPage({ onUpload, onBack }) {
 
       <div className="space-y-6 mb-8">
         <h2 className="font-serif text-4xl md:text-5xl text-editorial-primary font-normal leading-tight">
-          Provide Your Dossier
+          Add your experience
         </h2>
         <p className="text-editorial-secondary text-sm font-light leading-relaxed">
-          Upload your resume file, paste plain text, or import directly from your GitHub profile. 
-          We'll automatically extract your technical experience and map your career vectors.
+          Upload a résumé, paste your experience, or import your public GitHub profile.
         </p>
+        <button type="button" onClick={onSample} disabled={githubLoading} className="text-sm text-editorial-accent underline cursor-pointer">
+          Try sample assessment
+        </button>
       </div>
 
       {/* Tabs */}
@@ -249,10 +252,10 @@ export default function UploadPage({ onUpload, onBack }) {
       </div>
 
       {/* Form Error Display */}
-      {error && (
-        <div className="flex items-start gap-3 bg-red-950/20 border border-red-900/60 p-4 rounded text-red-400 text-sm mb-6 font-light">
+      {(error || requestError) && (
+        <div role="alert" className="flex items-start gap-3 bg-red-950/20 border border-red-900/60 p-4 rounded text-red-400 text-sm mb-6 font-light">
           <AlertCircle size={18} className="shrink-0 mt-0.5" />
-          <span>{error}</span>
+          <span>{error || requestError}</span>
         </div>
       )}
 
@@ -285,7 +288,7 @@ export default function UploadPage({ onUpload, onBack }) {
                   Drag and drop your file here, or <span className="text-editorial-accent underline">browse</span>
                 </p>
                 <p className="text-[11px] font-mono text-editorial-secondary mt-1">
-                  PDF, DOCX formats supported (Max 8MB)
+                  PDF or DOCX, up to 7 MB
                 </p>
               </div>
             ) : (

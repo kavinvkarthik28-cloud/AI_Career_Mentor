@@ -1,5 +1,4 @@
-import React from 'react';
-import { ArrowRight, Compass, Cpu, Database, ShieldAlert, Sparkles, Terminal, Activity } from 'lucide-react';
+import { Compass, Cpu, Database, ShieldAlert, Sparkles, Terminal } from 'lucide-react';
 
 const archetypes = [
   {
@@ -40,16 +39,11 @@ const archetypes = [
   }
 ];
 
-export default function LandingPage({ onNext }) {
+export default function LandingPage({ onNext, onSample }) {
   return (
     <div className="max-w-6xl mx-auto px-6 py-12 md:py-20 flex flex-col items-center">
       {/* Editorial Header */}
       <header className="w-full text-center space-y-6 max-w-3xl mb-16 md:mb-24">
-        <div className="inline-flex items-center gap-2 border border-editorial-border px-3 py-1 text-xs text-editorial-accent tracking-widest uppercase font-mono bg-editorial-card rounded">
-          <Activity size={12} className="animate-pulse" />
-          The AI Career Continuum
-        </div>
-        
         <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl tracking-tight leading-none text-editorial-primary font-normal">
           AI Career Mentor
         </h1>
@@ -57,24 +51,32 @@ export default function LandingPage({ onNext }) {
         <div className="editorial-line w-24 mx-auto my-4"></div>
         
         <p className="text-editorial-secondary font-sans text-lg md:text-xl leading-relaxed font-light">
-          A deeply analytical evaluator for software developers navigating the machine learning ecosystem. 
-          We decode your working style, theoretical comfort, and intrinsic motivations to isolate the exact 
-          role that fits your intellect—going far beyond resume keyword matching.
+          Explore six AI career paths. Answer questions about the work you enjoy and see which skills and portfolio projects could help you take the next step.
         </p>
 
-        <div className="pt-6">
+        <div className="flex flex-wrap justify-center gap-3 pt-6">
+          {onNext && (
+            <button
+              onClick={onNext}
+              className="rounded bg-editorial-accent px-6 py-3 font-medium text-editorial-bg transition-editorial hover:bg-editorial-accent-light cursor-pointer"
+            >
+              Begin assessment
+            </button>
+          )}
           <button
-            onClick={onNext}
-            className="group inline-flex items-center gap-2 bg-editorial-accent hover:bg-editorial-accent-light text-editorial-bg font-sans font-medium px-8 py-4 rounded transition-editorial cursor-pointer text-base uppercase tracking-wider"
+            onClick={onSample}
+            className={onNext
+              ? 'rounded border border-editorial-border-light px-6 py-3 font-medium transition-editorial hover:bg-editorial-card cursor-pointer'
+              : 'rounded bg-editorial-accent px-6 py-3 font-medium text-editorial-bg transition-editorial hover:bg-editorial-accent-light cursor-pointer'}
           >
-            Begin Assessment
-            <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+            Try sample assessment
           </button>
         </div>
+        <p className="text-sm text-editorial-secondary">The sample uses an example profile and requires no résumé upload.</p>
       </header>
 
       {/* The 4-Step Process Section */}
-      <section className="w-full border-t border-b border-editorial-border py-12 mb-16 md:mb-24 bg-editorial-card/30">
+      {onNext && <section className="w-full border-t border-b border-editorial-border py-12 mb-16 md:mb-24 bg-editorial-card/30">
         <h2 className="text-center font-serif text-3xl md:text-4xl text-editorial-primary mb-10 font-normal">
           The 4-Step Analysis Pipeline
         </h2>
@@ -104,11 +106,11 @@ export default function LandingPage({ onNext }) {
             <div className="font-mono text-sm text-editorial-accent">04 // BLUEPRINT</div>
             <h3 className="font-sans font-semibold text-editorial-primary">Development Roadmap</h3>
             <p className="text-xs text-editorial-secondary leading-relaxed">
-              You receive a personalized portfolio recommendations list, skill gap checklists, and real, verified industry courses.
+              Get portfolio project ideas, a skill-gap checklist, and suggested learning resources.
             </p>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Archetypes Grid */}
       <section className="w-full space-y-12">
@@ -146,10 +148,6 @@ export default function LandingPage({ onNext }) {
         </div>
       </section>
 
-      {/* Footer Branding */}
-      <footer className="mt-24 pt-12 border-t border-editorial-border w-full text-center text-xs text-editorial-secondary/60 font-mono">
-        AI Career Mentor // Editorial Design // Powered by Gemini 2.5 Flash
-      </footer>
     </div>
   );
 }

@@ -1,123 +1,141 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Activity, Compass } from 'lucide-react';
 import LandingPage from './components/LandingPage';
 import UploadPage from './components/UploadPage';
 import QuestionsPage from './components/QuestionsPage';
 import ReportPage from './components/ReportPage';
-import { Activity, Compass, AlertCircle } from 'lucide-react';
+import { getSampleAssessment, getSampleReport } from './demoAssessment';
 
 const API_ENDPOINT = import.meta.env.VITE_API_URL || 'http://localhost:3001/api/analyze-career';
+const DEMO_ONLY = import.meta.env.VITE_DEMO_ONLY === 'true';
+
+async function requestAssessment(payload, signal, fallback) {
+  let response;
+  try {
+    response = await fetch(API_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(90000)]),
+    });
+  } catch (error) {
+    if (signal.aborted) throw error;
+    if (error.name === 'TimeoutError') throw new Error('The assessment took too long. Please try again.', { cause: error });
+    throw new Error('Could not reach the assessment service. Please try again.', { cause: error });
+  }
+
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    throw new Error((response.status < 500 && data?.error) || fallback);
+  }
+  return data;
+}
 
 export default function App() {
-  const [view, setView] = useState('landing'); // 'landing' | 'upload' | 'questions' | 'loading' | 'report'
+  const [view, setView] = useState('landing');
   const [parsedProfile, setParsedProfile] = useState(null);
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState([]);
   const [report, setReport] = useState(null);
   const [error, setError] = useState('');
-  
-  // Loading state management
-  const [loadingStep, setLoadingStep] = useState(0);
+  const [sample, setSample] = useState(false);
   const [loadingMessages, setLoadingMessages] = useState([]);
+  const [loadingStep, setLoadingStep] = useState(0);
+  const activeRequest = useRef(null);
 
-  // Cycle loading messages for a premium feel
   useEffect(() => {
-    let interval;
-    if (view === 'loading') {
-      interval = setInterval(() => {
-        setLoadingStep(prev => (prev + 1) % loadingMessages.length);
-      }, 3500);
-    }
+    if (view !== 'loading') return;
+    const interval = setInterval(() => {
+      setLoadingStep(step => (step + 1) % loadingMessages.length);
+    }, 3500);
     return () => clearInterval(interval);
   }, [view, loadingMessages]);
 
   const startAssessment = () => {
-    setView('upload');
     setError('');
+    setView('upload');
   };
 
-  const handleUpload = async ({ resumeFile, resumeMimeType, resumeText }) => {
-    setLoadingMessages([
-      "Parsing resume structure...",
-      "Identifying projects & technology selections...",
-      "Extracting developer experience markers...",
-      "Constructing contextual clarifying questions..."
-    ]);
-    setLoadingStep(0);
-    setView('loading');
+  const startSample = () => {
+    const assessment = getSampleAssessment();
+    setSample(true);
+    setParsedProfile(assessment.parsedProfile);
+    setQuestions(assessment.questions);
+    setAnswers([]);
     setError('');
+    setView('questions');
+  };
 
+  const beginRequest = (messages) => {
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
+    setLoadingMessages(messages);
+    setLoadingStep(0);
+    setError('');
+    setView('loading');
+    return controller;
+  };
+
+  const handleUpload = async (input) => {
+    const controller = beginRequest(['Reading your résumé…', 'Identifying projects and skills…', 'Preparing questions…']);
     try {
-      const response = await fetch(API_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          step: 'parse',
-          resumeFile,
-          resumeMimeType,
-          resumeText
-        })
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to analyze resume.');
+      const data = await requestAssessment(
+        { step: 'parse', ...input },
+        controller.signal,
+        'Could not analyze the résumé. Try again or open the sample assessment.',
+      );
+      if (controller.signal.aborted) return;
+      if (!data.parsedProfile || !Array.isArray(data.questions) || !data.questions.length) {
+        throw new Error('The assessment service returned incomplete questions. Please try again.');
       }
-
-      const data = await response.json();
+      setSample(data.sample === true);
       setParsedProfile(data.parsedProfile);
       setQuestions(data.questions);
+      setAnswers([]);
       setView('questions');
     } catch (err) {
-      console.error(err);
-      setError(err.message || 'An error occurred during resume parsing. Please check your network and try again.');
+      if (controller.signal.aborted) return;
+      setError(err.message);
       setView('upload');
+    } finally {
+      if (activeRequest.current === controller) activeRequest.current = null;
     }
   };
 
   const handleAnswersSubmit = async (completedAnswers) => {
     setAnswers(completedAnswers);
-    setLoadingMessages([
-      "Evaluating question responses...",
-      "Cross-referencing answers with parsed dossier...",
-      "Scoring alignment with 6 core AI archetypes...",
-      "Formulating custom portfolio project blueprints...",
-      "Mapping skill gaps & curating verified resources..."
-    ]);
-    setLoadingStep(0);
-    setView('loading');
-    setError('');
+    if (sample) {
+      setReport(getSampleReport(completedAnswers));
+      setView('report');
+      return;
+    }
 
+    const controller = beginRequest(['Reviewing your answers…', 'Comparing six AI career paths…', 'Preparing your portfolio roadmap…']);
     try {
-      const response = await fetch(API_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          step: 'analyze',
-          parsedProfile,
-          answers: completedAnswers
-        })
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to generate report.');
+      const data = await requestAssessment(
+        { step: 'analyze', parsedProfile, answers: completedAnswers },
+        controller.signal,
+        'Could not generate your report. Your answers are ready to retry.',
+      );
+      if (controller.signal.aborted) return;
+      if (!data.primaryArchetype || !data.archetypesScores) {
+        throw new Error('The assessment service returned an incomplete report. Your answers are ready to retry.');
       }
-
-      const data = await response.json();
       setReport(data);
       setView('report');
     } catch (err) {
-      console.error(err);
-      setError(err.message || 'An error occurred while generating your profile analysis.');
+      if (controller.signal.aborted) return;
+      setError(err.message);
       setView('questions');
+    } finally {
+      if (activeRequest.current === controller) activeRequest.current = null;
     }
   };
 
   const restartAssessment = () => {
+    activeRequest.current?.abort();
+    setSample(false);
     setParsedProfile(null);
     setQuestions([]);
     setAnswers([]);
@@ -128,98 +146,54 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-editorial-bg text-editorial-primary selection:bg-editorial-accent/30 selection:text-editorial-primary font-sans antialiased">
-      
-      {/* Top Banner Navigation */}
       <nav className="border-b border-editorial-border py-5 px-6 bg-editorial-card/20 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto flex justify-between items-center">
-          <button 
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+          <button
             onClick={restartAssessment}
-            className="flex items-center gap-2.5 font-serif text-lg text-editorial-primary tracking-tight hover:text-editorial-accent transition-editorial cursor-pointer"
+            className="flex items-center gap-2.5 font-serif text-lg tracking-tight hover:text-editorial-accent transition-editorial cursor-pointer"
           >
-            <Compass size={18} className="text-editorial-accent" />
+            <Compass size={18} className="text-editorial-accent shrink-0" />
             <span>AI Career Mentor</span>
           </button>
-          
-          <div className="flex items-center gap-4">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span className="font-mono text-[10px] text-editorial-secondary uppercase tracking-widest hidden sm:inline">
-              {import.meta.env.VITE_API_URL ? 'Cloud Pipeline Active' : 'Local Pipeline Active'}
-            </span>
-          </div>
+          {(sample || DEMO_ONLY) && <span className="text-sm text-editorial-secondary text-right">Sample assessment</span>}
         </div>
       </nav>
 
-      {/* Main Content Area */}
       <main className="flex-grow">
-        {error && view !== 'upload' && view !== 'questions' && (
-          <div className="max-w-xl mx-auto mt-8 px-6">
-            <div className="flex items-start gap-3 bg-red-950/20 border border-red-900/60 p-5 rounded text-red-400 text-sm font-light">
-              <AlertCircle size={20} className="shrink-0 mt-0.5" />
-              <div className="space-y-1">
-                <span className="font-semibold">Pipeline Error</span>
-                <p>{error}</p>
-                <button
-                  onClick={() => setView('upload')}
-                  className="underline text-xs font-mono text-editorial-primary block pt-2"
-                >
-                  Return to Upload
-                </button>
-              </div>
-            </div>
-          </div>
+        {view === 'landing' && (
+          <LandingPage onNext={DEMO_ONLY ? undefined : startAssessment} onSample={startSample} />
         )}
 
-        {/* View Router */}
-        {view === 'landing' && (
-          <LandingPage onNext={startAssessment} />
-        )}
-        
         {view === 'upload' && (
-          <UploadPage 
-            onUpload={handleUpload} 
-            onBack={() => setView('landing')} 
-          />
+          <UploadPage onUpload={handleUpload} onBack={restartAssessment} onSample={startSample} requestError={error} />
         )}
-        
+
         {view === 'questions' && (
-          <QuestionsPage 
+          <QuestionsPage
             questions={questions}
             onSubmit={handleAnswersSubmit}
-            onBack={() => setView('upload')}
-            parsedProfile={parsedProfile}
+            onBack={sample ? restartAssessment : startAssessment}
+            backLabel={sample ? 'Back to Home' : 'Back to Upload'}
+            completedAnswers={answers}
+            requestError={error}
           />
         )}
 
         {view === 'loading' && (
-          <div className="flex flex-col items-center justify-center min-h-[75vh] px-6 text-center max-w-lg mx-auto space-y-8">
+          <div role="status" className="flex flex-col items-center justify-center min-h-[75vh] px-6 text-center max-w-lg mx-auto space-y-8">
             <div className="relative">
-              {/* Spinning subtle circular loader */}
-              <div className="w-16 h-16 rounded-full border border-editorial-border border-t-editorial-accent animate-spin"></div>
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-editorial-accent">
-                <Activity size={20} className="animate-pulse" />
-              </div>
+              <div className="w-16 h-16 rounded-full border border-editorial-border border-t-editorial-accent motion-safe:animate-spin" />
+              <Activity size={20} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-editorial-accent" />
             </div>
-            
             <div className="space-y-3">
-              <h3 className="font-serif text-2xl text-editorial-primary font-normal">Analyzing Continuum Coordinates</h3>
-              <p className="text-editorial-secondary text-sm font-mono h-8 animate-fade-in font-light">
-                {loadingMessages[loadingStep] || "Processing pipeline parameters..."}
-              </p>
+              <h2 className="font-serif text-2xl font-normal">Preparing your assessment</h2>
+              <p className="text-editorial-secondary text-sm">{loadingMessages[loadingStep]}</p>
+              <p className="text-sm text-editorial-secondary">This may take a minute.</p>
             </div>
-            
-            <div className="w-48 h-[1px] bg-editorial-border mx-auto"></div>
-            <p className="text-[10px] font-mono text-editorial-secondary/60 uppercase tracking-widest">
-              Please preserve connection. Calls can require 10-15s.
-            </p>
           </div>
         )}
 
-        {view === 'report' && (
-          <ReportPage 
-            report={report} 
-            onRestart={restartAssessment} 
-          />
-        )}
+        {view === 'report' && <ReportPage report={report} onRestart={restartAssessment} sample={sample} />}
       </main>
     </div>
   );

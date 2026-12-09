@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { BookOpen, Briefcase, CheckCircle2, ChevronDown, ChevronUp, Compass, Cpu, Database, ExternalLink, ShieldAlert, Sparkles, Terminal, Trophy } from 'lucide-react';
+import { useState } from 'react';
+import { BookOpen, ChevronDown, ChevronUp, Compass, Cpu, Database, ShieldAlert, Sparkles, Terminal, Trophy } from 'lucide-react';
 
 const iconMap = {
   'Applied Researcher': Compass,
@@ -10,7 +10,7 @@ const iconMap = {
   'AI Safety/Research Engineer': ShieldAlert
 };
 
-export default function ReportPage({ report, onRestart }) {
+export default function ReportPage({ report, onRestart, sample }) {
   const [expandedArchetype, setExpandedArchetype] = useState(null);
 
   const {
@@ -46,7 +46,7 @@ export default function ReportPage({ report, onRestart }) {
       {/* Top Controls */}
       <div className="flex justify-between items-center border-b border-editorial-border pb-6">
         <div className="font-mono text-xs text-editorial-secondary uppercase tracking-widest">
-          Analysis Dossier // Complete
+          {sample ? 'Sample career report' : 'Your career report'}
         </div>
         <button
           onClick={onRestart}
@@ -55,6 +55,8 @@ export default function ReportPage({ report, onRestart }) {
           Restart Assessment &rarr;
         </button>
       </div>
+
+      {sample && <p className="text-sm text-editorial-secondary">These example recommendations reflect the sample profile and your selected answers.</p>}
 
       {/* Main Focus: The Recommendation Card */}
       <section className="border border-editorial-border bg-editorial-card p-8 md:p-12 rounded relative overflow-hidden space-y-6">

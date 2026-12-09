@@ -1,14 +1,18 @@
-import React, { useState } from 'react';
-import { ArrowRight, HelpCircle, Eye } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, HelpCircle } from 'lucide-react';
 
-export default function QuestionsPage({ questions, onSubmit, onBack, parsedProfile }) {
-  const [answers, setAnswers] = useState({});
-  const [elaborations, setElaborations] = useState({});
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+export default function QuestionsPage({ questions, onSubmit, onBack, backLabel, completedAnswers, requestError }) {
+  const [answers, setAnswers] = useState(() => Object.fromEntries(
+    completedAnswers.map(({ questionId, selectedAnswer }) => [questionId, selectedAnswer]),
+  ));
+  const [elaborations, setElaborations] = useState(() => Object.fromEntries(
+    completedAnswers.map(({ questionId, elaboration }) => [questionId, elaboration]),
+  ));
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(completedAnswers.length ? questions.length - 1 : 0);
   const [validationError, setValidationError] = useState('');
 
   const currentQuestion = questions[currentQuestionIndex];
-  const progressPercent = Math.round(((currentQuestionIndex) / questions.length) * 100);
+  const progressPercent = Math.round((Object.keys(answers).length / questions.length) * 100);
 
   const handleSelectOption = (questionId, option) => {
     setValidationError('');
@@ -62,7 +66,7 @@ export default function QuestionsPage({ questions, onSubmit, onBack, parsedProfi
           onClick={handlePrev}
           className="text-xs font-mono text-editorial-secondary hover:text-editorial-primary uppercase tracking-widest transition-editorial cursor-pointer"
         >
-          &larr; {currentQuestionIndex === 0 ? 'Back to Upload' : 'Previous Question'}
+          {currentQuestionIndex === 0 ? backLabel : 'Previous Question'}
         </button>
 
         {/* Progress Bar */}
@@ -108,6 +112,7 @@ export default function QuestionsPage({ questions, onSubmit, onBack, parsedProfi
                 type="button"
                 key={option}
                 onClick={() => handleSelectOption(currentQuestion.id, option)}
+                aria-pressed={isSelected}
                 className={`w-full text-left p-4 rounded border transition-editorial text-sm font-sans flex justify-between items-center cursor-pointer ${
                   isSelected 
                     ? 'border-editorial-accent bg-editorial-accent-muted text-editorial-primary' 
@@ -123,10 +128,11 @@ export default function QuestionsPage({ questions, onSubmit, onBack, parsedProfi
 
         {/* Text Custom Elaboration (Optional) */}
         <div className="space-y-2 pt-4">
-          <label className="block text-[11px] font-mono text-editorial-secondary uppercase tracking-wider">
+          <label htmlFor="question-notes" className="block text-sm text-editorial-secondary">
             Elaborate or add details (Optional)
           </label>
           <textarea
+            id="question-notes"
             value={elaborations[currentQuestion.id] || ''}
             onChange={(e) => handleTextElaboration(currentQuestion.id, e.target.value)}
             placeholder="Feel free to add context, specify other libraries, or detail your preferences in your own words..."
@@ -134,8 +140,8 @@ export default function QuestionsPage({ questions, onSubmit, onBack, parsedProfi
           />
         </div>
 
-        {validationError && (
-          <p className="text-red-400 text-xs font-mono">{validationError}</p>
+        {(validationError || requestError) && (
+          <p role="alert" className="text-red-400 text-sm">{validationError || requestError}</p>
         )}
       </div>
 
