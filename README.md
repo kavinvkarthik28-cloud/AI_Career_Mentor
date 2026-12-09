@@ -2,10 +2,6 @@
 
 AI Career Mentor helps software developers and computer science students explore six AI career paths. The assessment compares interests and experience, then suggests skills to build and projects to add to a portfolio.
 
-[Open the hosted demo](https://ai-career-mentor.unitedpath8.chatgpt.site)
-
-The hosted demo requires the site owner's ChatGPT sign-in. Choose **Try sample assessment** to see the questions and report using an example profile.
-
 ## Run locally
 
 Install dependencies with `npm ci`. Copy `.env.example` to `.env` and add a Gemini API key for personalized analysis. Keep the key in the server environment.
