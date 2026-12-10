@@ -1,153 +1,46 @@
-import { Compass, Cpu, Database, ShieldAlert, Sparkles, Terminal } from 'lucide-react';
+import { Upload, FileText, MessageSquareText, Compass, Layers, Braces, Workflow, FlaskConical, Database, ShieldCheck } from 'lucide-react';
+import './LandingPage.css';
 
-const archetypes = [
-  {
-    name: 'Applied Researcher',
-    icon: Compass,
-    description: 'Pioneers translating theoretical advances into production. You read the latest papers, write custom architectures, and experiment with training dynamics to achieve state-of-the-art results.',
-    focus: 'Mathematical foundations, custom modeling, training methodologies, experimentation.'
-  },
-  {
-    name: 'ML Engineer',
-    icon: Cpu,
-    description: 'The engine of core AI systems. You excel at taking research-grade models and optimizing them for scale, fine-tuning for specific domains, and ensuring highly accurate evaluation loops.',
-    focus: 'Model training, parameter optimization, fine-tuning, PyTorch, validation loops.'
-  },
-  {
-    name: 'MLOps & Systems',
-    icon: Terminal,
-    description: 'The architects of AI scale. You build the infrastructure that serves models at scale—handling container orchestration, model registries, CI/CD pipelines, and active monitoring systems.',
-    focus: 'Model deployment, latency optimization, Kubernetes, Triton, cloud systems.'
-  },
-  {
-    name: 'AI Product Builder',
-    icon: Sparkles,
-    description: 'The product visionaries. You combine foundational models (via API or local weights), prompt engineering, and elegant UX/UI to build products that solve real-world user needs.',
-    focus: 'Rapid prototyping, API orchestration, prompt engineering, agentic loops, frontend/backend integration.'
-  },
-  {
-    name: 'Data Engineer for ML',
-    icon: Database,
-    description: 'The foundation of all intelligence. You design and optimize pipelines that gather, clean, and enrich datasets, managing massive databases, vector indexing, and feature stores.',
-    focus: 'ETL pipelines, feature stores, vector DBs, database scaling, data quality.'
-  },
-  {
-    name: 'AI Safety & Evaluation',
-    icon: ShieldAlert,
-    description: 'The guardians of alignment. You specialize in probing models for vulnerabilities, designing safety guardrails, alignment techniques (RLHF/DPO), and robust compliance suites.',
-    focus: 'Model alignment, red-teaming, safety benchmarks, bias mitigation, security testing.'
-  }
+const paths = [
+  [Layers, 'ML Engineer', 'Train and evaluate models.'],
+  [Workflow, 'MLOps Engineer', 'Keep models reliable in production.'],
+  [FlaskConical, 'Applied Researcher', 'Design and test new approaches.'],
+  [Braces, 'AI Product Builder', 'Turn models into useful products.'],
+  [Database, 'ML Data Engineer', 'Build dependable data pipelines.'],
+  [ShieldCheck, 'AI Safety Engineer', 'Understand and reduce model risks.'],
 ];
 
 export default function LandingPage({ onNext, onSample }) {
   return (
-    <div className="max-w-6xl mx-auto px-6 py-12 md:py-20 flex flex-col items-center">
-      {/* Editorial Header */}
-      <header className="w-full text-center space-y-6 max-w-3xl mb-16 md:mb-24">
-        <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl tracking-tight leading-none text-editorial-primary font-normal">
-          AI Career Mentor
-        </h1>
-        
-        <div className="editorial-line w-24 mx-auto my-4"></div>
-        
-        <p className="text-editorial-secondary font-sans text-lg md:text-xl leading-relaxed font-light">
-          Explore six AI career paths. Answer questions about the work you enjoy and see which skills and portfolio projects could help you take the next step.
-        </p>
-
-        <div className="flex flex-wrap justify-center gap-3 pt-6">
-          {onNext && (
-            <button
-              onClick={onNext}
-              className="rounded bg-editorial-accent px-6 py-3 font-medium text-editorial-bg transition-editorial hover:bg-editorial-accent-light cursor-pointer"
-            >
-              Begin assessment
-            </button>
-          )}
-          <button
-            onClick={onSample}
-            className={onNext
-              ? 'rounded border border-editorial-border-light px-6 py-3 font-medium transition-editorial hover:bg-editorial-card cursor-pointer'
-              : 'rounded bg-editorial-accent px-6 py-3 font-medium text-editorial-bg transition-editorial hover:bg-editorial-accent-light cursor-pointer'}
-          >
-            Try sample assessment
-          </button>
-        </div>
-        <p className="text-sm text-editorial-secondary">The sample uses an example profile and requires no résumé upload.</p>
-      </header>
-
-      {/* The 4-Step Process Section */}
-      {onNext && <section className="w-full border-t border-b border-editorial-border py-12 mb-16 md:mb-24 bg-editorial-card/30">
-        <h2 className="text-center font-serif text-3xl md:text-4xl text-editorial-primary mb-10 font-normal">
-          The 4-Step Analysis Pipeline
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 px-4">
-          <div className="space-y-3">
-            <div className="font-mono text-sm text-editorial-accent">01 // PARSE</div>
-            <h3 className="font-sans font-semibold text-editorial-primary">Multimodal Extraction</h3>
-            <p className="text-xs text-editorial-secondary leading-relaxed">
-              We process your resume directly as a document, extracting core projects, libraries, and deep system nuances.
-            </p>
+    <div className="mentor-home">
+      <section className="mentor-intro" aria-labelledby="mentor-title">
+        <div className="mentor-copy">
+          <h1 id="mentor-title">Where could your skills take you <em>in AI?</em></h1>
+          <p>Start with your résumé. Answer questions about the projects you’ve worked on, then explore the AI roles and portfolio ideas that fit your interests.</p>
+          <div className="mentor-actions">
+            <button className="mentor-upload" onClick={onNext}><Upload size={18} /> Upload my résumé</button>
+            <button className="mentor-example" onClick={onSample}>Try a sample profile</button>
           </div>
-          <div className="space-y-3">
-            <div className="font-mono text-sm text-editorial-accent">02 // INTERVIEW</div>
-            <h3 className="font-sans font-semibold text-editorial-primary">Contextual Inquiries</h3>
-            <p className="text-xs text-editorial-secondary leading-relaxed">
-              We construct 3 to 5 highly personalized clarifying questions that target specific projects and choices in your resume.
-            </p>
-          </div>
-          <div className="space-y-3">
-            <div className="font-mono text-sm text-editorial-accent">03 // ANALYZE</div>
-            <h3 className="font-sans font-semibold text-editorial-primary">Archetype Alignment</h3>
-            <p className="text-xs text-editorial-secondary leading-relaxed">
-              We compute your match profile across six dimensions of AI development based on skills and motivations.
-            </p>
-          </div>
-          <div className="space-y-3">
-            <div className="font-mono text-sm text-editorial-accent">04 // BLUEPRINT</div>
-            <h3 className="font-sans font-semibold text-editorial-primary">Development Roadmap</h3>
-            <p className="text-xs text-editorial-secondary leading-relaxed">
-              Get portfolio project ideas, a skill-gap checklist, and suggested learning resources.
-            </p>
-          </div>
+          <small>PDF, DOCX, pasted text, or a public GitHub profile.</small>
         </div>
-      </section>}
-
-      {/* Archetypes Grid */}
-      <section className="w-full space-y-12">
-        <div className="text-center space-y-3">
-          <h2 className="font-serif text-4xl md:text-5xl text-editorial-primary font-normal">
-            The Six Core Archetypes
-          </h2>
-          <p className="text-editorial-secondary text-sm md:text-base max-w-xl mx-auto font-light">
-            Understanding where your daily workflow thrives determines your professional longevity in the AI economy.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-6">
-          {archetypes.map((arch) => {
-            const Icon = arch.icon;
-            return (
-              <div 
-                key={arch.name} 
-                className="border border-editorial-border bg-editorial-card p-8 rounded hover:border-editorial-border-light hover:bg-editorial-card-hover transition-editorial flex flex-col justify-between"
-              >
-                <div className="space-y-4">
-                  <div className="inline-flex items-center justify-center p-3 bg-editorial-border rounded text-editorial-accent">
-                    <Icon size={20} />
-                  </div>
-                  <h3 className="font-sans text-xl font-medium text-editorial-primary">{arch.name}</h3>
-                  <p className="text-sm text-editorial-secondary leading-relaxed font-light">{arch.description}</p>
-                </div>
-                <div className="mt-6 pt-6 border-t border-editorial-border/60">
-                  <div className="text-[11px] font-mono text-editorial-accent uppercase tracking-wider mb-1">Key Focus Area</div>
-                  <div className="text-xs text-editorial-primary/80 font-light">{arch.focus}</div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <aside className="mentor-preview" aria-label="Example of a résumé-based question">
+          <div className="mentor-paper">
+            <div className="mentor-paper-label"><FileText size={17} /> Example résumé excerpt</div>
+            <h2>Bike demand forecast</h2>
+            <p>“I trained a <mark>random forest</mark> to predict daily rentals and built a <mark>dashboard</mark> for the results.”</p>
+          </div>
+          <div className="mentor-question">
+            <div className="mentor-paper-label"><MessageSquareText size={17} /> Example follow-up</div>
+            <p>Which part did you enjoy more: tuning the forecast or helping riders explore the results?</p>
+          </div>
+        </aside>
       </section>
-
+      <section className="mentor-paths" aria-labelledby="mentor-paths-title">
+        <h2 id="mentor-paths-title"><Compass size={23} /> Six career paths to explore</h2>
+        <div className="mentor-path-grid">{paths.map(([Icon, name, description]) => (
+          <article key={name}><Icon size={21} aria-hidden="true" /><div><h3>{name}</h3><p>{description}</p></div></article>
+        ))}</div>
+      </section>
     </div>
   );
 }

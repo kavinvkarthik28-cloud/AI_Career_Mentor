@@ -5,9 +5,12 @@ import UploadPage from './components/UploadPage';
 import QuestionsPage from './components/QuestionsPage';
 import ReportPage from './components/ReportPage';
 import { getSampleAssessment, getSampleReport } from './demoAssessment';
+import { readResumeText } from './resumeText';
+import { guidedQuestions, guidedPlan } from './guidedAssessment';
 
-const API_ENDPOINT = import.meta.env.VITE_API_URL || 'http://localhost:3001/api/analyze-career';
-const DEMO_ONLY = import.meta.env.VITE_DEMO_ONLY === 'true';
+const API_ENDPOINT = import.meta.env.VITE_API_URL || (import.meta.env.PROD
+  ? 'https://kfkgyorlyhavfoxjscib.supabase.co/functions/v1/analyze-career'
+  : 'http://localhost:3001/api/analyze-career');
 
 async function requestAssessment(payload, signal, fallback) {
   let response;
@@ -39,6 +42,7 @@ export default function App() {
   const [report, setReport] = useState(null);
   const [error, setError] = useState('');
   const [sample, setSample] = useState(false);
+  const [guided, setGuided] = useState(false);
   const [loadingMessages, setLoadingMessages] = useState([]);
   const [loadingStep, setLoadingStep] = useState(0);
   const activeRequest = useRef(null);
@@ -52,11 +56,14 @@ export default function App() {
   }, [view, loadingMessages]);
 
   const startAssessment = () => {
+    setGuided(false);
+    setSample(false);
     setError('');
     setView('upload');
   };
 
   const startSample = () => {
+    setGuided(false);
     const assessment = getSampleAssessment();
     setSample(true);
     setParsedProfile(assessment.parsedProfile);
@@ -80,16 +87,29 @@ export default function App() {
   const handleUpload = async (input) => {
     const controller = beginRequest(['Reading your résumé…', 'Identifying projects and skills…', 'Preparing questions…']);
     try {
-      const data = await requestAssessment(
-        { step: 'parse', ...input },
-        controller.signal,
-        'Could not analyze the résumé. Try again or open the sample assessment.',
-      );
-      if (controller.signal.aborted) return;
-      if (!data.parsedProfile || !Array.isArray(data.questions) || !data.questions.length) {
-        throw new Error('The assessment service returned incomplete questions. Please try again.');
+      const isWordFile = input.resumeMimeType?.includes('wordprocessingml');
+      const payload = isWordFile ? { resumeText: await readResumeText(input) } : input;
+      if (isWordFile && !payload.resumeText.trim()) throw new Error('No text was found in the document. Please paste your experience.');
+      let data;
+      try {
+        data = await requestAssessment(
+          { step: 'parse', ...payload },
+          controller.signal,
+          'Could not analyze the résumé.',
+        );
+        if (data.sample || !data.parsedProfile || !data.questions?.length ||
+            !data.questions.every(q => q.id != null && q.question && Array.isArray(q.options) && q.options.length)) {
+          throw new Error('Personalized questions unavailable.');
+        }
+      } catch {
+        if (controller.signal.aborted) return;
+        const text = await readResumeText(payload);
+        data = { questions: guidedQuestions(text), parsedProfile: null };
+        if (controller.signal.aborted) return;
+        setGuided(true);
       }
-      setSample(data.sample === true);
+      if (controller.signal.aborted) return;
+      setSample(false);
       setParsedProfile(data.parsedProfile);
       setQuestions(data.questions);
       setAnswers([]);
@@ -105,6 +125,11 @@ export default function App() {
 
   const handleAnswersSubmit = async (completedAnswers) => {
     setAnswers(completedAnswers);
+    if (guided) {
+      setReport(guidedPlan(completedAnswers));
+      setView('plan');
+      return;
+    }
     if (sample) {
       setReport(getSampleReport(completedAnswers));
       setView('report');
@@ -136,6 +161,7 @@ export default function App() {
   const restartAssessment = () => {
     activeRequest.current?.abort();
     setSample(false);
+    setGuided(false);
     setParsedProfile(null);
     setQuestions([]);
     setAnswers([]);
@@ -155,19 +181,27 @@ export default function App() {
             <Compass size={18} className="text-editorial-accent shrink-0" />
             <span>AI Career Mentor</span>
           </button>
-          {(sample || DEMO_ONLY) && <span className="text-sm text-editorial-secondary text-right">Sample assessment</span>}
+          {sample && <span className="text-sm text-editorial-secondary text-right">Sample assessment</span>}
         </div>
       </nav>
 
       <main className="flex-grow">
         {view === 'landing' && (
-          <LandingPage onNext={DEMO_ONLY ? undefined : startAssessment} onSample={startSample} />
+          <LandingPage onNext={startAssessment} onSample={startSample} />
         )}
 
         {view === 'upload' && (
           <UploadPage onUpload={handleUpload} onBack={restartAssessment} onSample={startSample} requestError={error} />
         )}
 
+        {guided && <p role="status" className="max-w-2xl mx-auto px-6 pt-6 text-sm text-editorial-secondary">The AI service is unavailable. Guided mode uses details from your résumé and your selected interests.</p>}
+        {view === 'plan' && <section className="max-w-2xl mx-auto px-6 py-16 space-y-6">
+          <p className="text-editorial-accent">Career path to explore</p>
+          <h1 className="font-serif text-5xl">{report.title}</h1>
+          <p>You chose to build on {answers[0].selectedAnswer.toLowerCase()}. Your next goal was “{answers[1].selectedAnswer}”.</p>
+          <h2 className="font-serif text-2xl">Try this portfolio project</h2><p>{report.nextStep}</p>
+          <button className="underline cursor-pointer" onClick={restartAssessment}>Return home</button>
+        </section>}
         {view === 'questions' && (
           <QuestionsPage
             questions={questions}

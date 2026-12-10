@@ -207,6 +207,7 @@ export default function UploadPage({ onUpload, onBack, onSample, requestError })
         </h2>
         <p className="text-editorial-secondary text-sm font-light leading-relaxed">
           Upload a résumé, paste your experience, or import your public GitHub profile.
+          {' '}When you submit, your profile is sent to the assessment service for analysis with Gemini.
         </p>
         <button type="button" onClick={onSample} disabled={githubLoading} className="text-sm text-editorial-accent underline cursor-pointer">
           Try sample assessment
@@ -264,7 +265,9 @@ export default function UploadPage({ onUpload, onBack, onSample, requestError })
         <form onSubmit={handleSubmit} className="space-y-8">
           <div className="space-y-4">
             {!file ? (
-              <div
+              <div role="button" tabIndex={0} aria-label="Choose a PDF or DOCX résumé" onKeyDown={event => {
+                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); fileInputRef.current?.click(); }
+              }}
                 onDragEnter={handleDrag}
                 onDragOver={handleDrag}
                 onDragLeave={handleDrag}
