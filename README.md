@@ -1,5 +1,7 @@
 # AI Career Mentor
 
+[Try the live demo](https://ai-career-mentor-public.vercel.app)
+
 AI Career Mentor helps software developers and computer science students explore six AI career paths. The assessment compares interests and experience, then suggests skills to build and projects to add to a portfolio.
 
 ## Run locally
